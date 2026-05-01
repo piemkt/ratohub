@@ -1,0 +1,82 @@
+{
+  "entities": {
+    "profile": {
+      "title": "User Profile",
+      "description": "User profile and subscription data",
+      "type": "object",
+      "properties": {
+        "user_id": { "type": "string" },
+        "nome": { "type": "string" },
+        "sobre": { "type": "string" },
+        "email": { "type": "string" },
+        "plano": { "type": "string", "enum": ["Free", "Pro"] },
+        "created_at": { "type": "string", "format": "date-time" }
+      },
+      "required": ["user_id", "nome", "email", "plano"]
+    },
+    "category": {
+      "title": "Category",
+      "description": "Tool categories",
+      "type": "object",
+      "properties": {
+        "key": { "type": "string" },
+        "label": { "type": "string" },
+        "accent": { "type": "string" },
+        "accent_light": { "type": "string" },
+        "accent_dark": { "type": "string" },
+        "intro_title": { "type": "string" },
+        "intro_text": { "type": "string" },
+        "sort_order": { "type": "integer" }
+      },
+      "required": ["key", "label"]
+    },
+    "tool": {
+      "title": "AI Tool",
+      "description": "Information about an AI tool",
+      "type": "object",
+      "properties": {
+        "category_key": { "type": "string" },
+        "key": { "type": "string" },
+        "name": { "type": "string" },
+        "url": { "type": "string" },
+        "url_label": { "type": "string" },
+        "badge": { "type": "string" },
+        "description": { "type": "string" },
+        "sort_order": { "type": "integer" },
+        "data": { "type": "object" }
+      },
+      "required": ["category_key", "key", "name"]
+    },
+    "saved_ebook": {
+      "title": "Saved Ebook",
+      "description": "Tools saved by users",
+      "type": "object",
+      "properties": {
+        "user_id": { "type": "string" },
+        "tool_key": { "type": "string" },
+        "tool_name": { "type": "string" },
+        "category_key": { "type": "string" },
+        "saved_at": { "type": "string", "format": "date-time" }
+      },
+      "required": ["user_id", "tool_key"]
+    }
+  },
+  "firestore": {
+    "/profiles/{userId}": {
+      "schema": "profile",
+      "description": "User profiles"
+    },
+    "/categories/{categoryId}": {
+      "schema": "category",
+      "description": "Tool categories"
+    },
+    "/tools/{toolId}": {
+      "schema": "tool",
+      "description": "AI tools"
+    },
+    "/saved_ebooks/{savedId}": {
+      "schema": "saved_ebook",
+      "description": "Saved tools by user"
+    }
+  }
+}

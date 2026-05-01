@@ -1,0 +1,57 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Helper functions
+    function isSignedIn() {
+      return request.auth != null;
+    }
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+    function isValidId(id) {
+      return id is string && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+    function incoming() {
+      return request.resource.data;
+    }
+    function existing() {
+      return resource.data;
+    }
+
+    // Profiles rules
+    match /profiles/{userId} {
+      allow get: if isOwner(userId);
+      allow create: if isOwner(userId) && 
+        incoming().plano == "Free" &&
+        incoming().keys().hasAll(['user_id', 'nome', 'email', 'plano', 'created_at']) &&
+        incoming().keys().size() == 5;
+      allow update: if isOwner(userId) && 
+        incoming().diff(existing()).affectedKeys().hasOnly(['nome', 'sobre', 'telefone', 'empresa']);
+    }
+
+    // Categories rules (Read-only for public, admin for writes - simple for now)
+    match /categories/{categoryId} {
+      allow read: if true;
+      allow write: if false; // Only manageable via console for now
+    }
+
+    // Tools rules
+    match /tools/{toolId} {
+      allow read: if true;
+      allow write: if false; 
+    }
+
+    // Saved ebooks rules
+    match /saved_ebooks/{savedId} {
+      allow list: if isSignedIn() && resource.data.user_id == request.auth.uid;
+      allow get: if isSignedIn() && resource.data.user_id == request.auth.uid;
+      allow create: if isSignedIn() && incoming().user_id == request.auth.uid;
+      allow delete: if isSignedIn() && resource.data.user_id == request.auth.uid;
+    }
+
+    // Default deny
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
